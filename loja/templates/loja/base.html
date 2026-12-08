@@ -1,0 +1,51 @@
+{% load static loja_tags %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ config_loja.nome }}. Uma curadoria de moda feminina para vestir sua melhor versão.">
+  <meta name="theme-color" content="#183d34">
+  <title>{% block title %}{{ config_loja.nome }} · Elegância em cada detalhe{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'loja/favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'loja/style.css' %}">
+  <script src="{% static 'loja/store.js' %}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+{% include 'loja/partials/symbols.html' %}
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<div class="announcement"><span>{{ config_loja.aviso_topo }}</span><span class="announcement-right">Feito para você. Em cada detalhe.</span></div>
+<header class="site-header">
+  <div class="header-main wrap">
+    <button class="icon-button mobile-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-principal" data-menu>{% include 'loja/partials/icon.html' with name='menu' %}</button>
+    <a class="brand" href="{% url 'loja:home' %}"><span class="brand-monogram">H</span><span>{{ config_loja.nome }}<small>FEMININE ESSENCE</small></span></a>
+    <form class="header-search" action="{% url 'loja:colecao' %}" method="get"><label class="sr-only" for="busca-topo">Buscar peças</label><input id="busca-topo" name="q" placeholder="Encontre sua próxima peça favorita"><button class="icon-button" aria-label="Buscar">{% include 'loja/partials/icon.html' with name='search' %}</button></form>
+    <div class="header-actions">
+      <a class="header-help" href="{% if config_loja.whatsapp %}https://wa.me/{{ config_loja.whatsapp|cut:'+' }}{% else %}#atendimento{% endif %}">{% include 'loja/partials/icon.html' with name='whatsapp' %}<span>Podemos ajudar?</span></a>
+      <a class="bag-link" href="{% url 'loja:carrinho' %}" aria-label="Sacola com {{ sacola_quantidade }} itens">{% include 'loja/partials/icon.html' with name='bag' %}<span class="bag-count">{{ sacola_quantidade }}</span></a>
+    </div>
+  </div>
+  <nav id="menu-principal" class="main-nav wrap" aria-label="Navegação principal">
+    <a href="{% url 'loja:colecao' %}?ordem=novidades">Novidades <span class="new-dot"></span></a>
+    <a href="{% url 'loja:colecao' %}">Toda a coleção</a>
+    {% for categoria in categorias_menu|slice:':5' %}<a href="{% url 'loja:colecao' %}?categoria={{ categoria.slug }}">{{ categoria.nome }}</a>{% endfor %}
+    <a class="nav-club" href="#novidades">O círculo Hellengace {% include 'loja/partials/icon.html' with name='spark' %}</a>
+  </nav>
+</header>
+{% if messages %}<div class="wrap messages" role="status" aria-live="polite">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+<main id="conteudo">{% block content %}{% endblock %}</main>
+<section class="newsletter-section" id="novidades">
+  <div class="wrap newsletter-layout"><div><p class="eyebrow">O CÍRCULO HELLENGACE</p><h2>As melhores novidades,<br>primeiro para você.</h2><p>Novas coleções, inspirações e convites especiais.</p></div>
+    <form action="{% url 'loja:newsletter' %}" method="post" class="newsletter-form" data-newsletter>{% csrf_token %}<label class="sr-only" for="email-footer">Seu melhor e-mail</label><div class="email-line"><input id="email-footer" name="email" type="email" placeholder="Seu melhor e-mail" required maxlength="254"><button aria-label="Entrar na lista">{% include 'loja/partials/icon.html' with name='arrow' %}</button></div><label class="check-label"><input type="checkbox" name="consentimento" required> Aceito receber novidades e li a <a href="{% url 'loja:legal' 'privacidade' %}">política de privacidade</a>.</label><p class="form-feedback" aria-live="polite"></p></form>
+  </div>
+</section>
+<footer class="site-footer" id="atendimento"><div class="wrap footer-grid">
+  <div><a class="brand footer-brand" href="{% url 'loja:home' %}">{{ config_loja.nome }}</a><p>{{ config_loja.slogan }}</p><span class="eyebrow">PARA TODOS OS SEUS MOMENTOS.</span></div>
+  <div><h3>Explore</h3><a href="{% url 'loja:colecao' %}">Nossa coleção</a><a href="{% url 'loja:colecao' %}?ordem=novidades">Últimas novidades</a><a href="#novidades">Faça parte do círculo</a></div>
+  <div><h3>Conte com a gente</h3>{% if config_loja.whatsapp %}<a href="https://wa.me/{{ config_loja.whatsapp|cut:'+' }}">Atendimento pelo WhatsApp</a>{% endif %}{% if config_loja.email %}<a href="mailto:{{ config_loja.email }}">{{ config_loja.email }}</a>{% endif %}<a href="{% url 'loja:legal' 'termos' %}">Entregas, trocas e compras</a><a href="{% url 'loja:legal' 'privacidade' %}">Privacidade</a></div>
+  <div><h3>Uma compra tranquila</h3><p class="footer-secure">{% include 'loja/partials/icon.html' with name='lock' %} Pagamento via InfinitePay</p><p>Pix e cartão no checkout seguro.</p><p>Entrega calculada pelo Melhor Envio.</p>{% if config_loja.instagram %}<a href="{{ config_loja.instagram }}" target="_blank" rel="noopener noreferrer">Nosso Instagram ↗</a>{% endif %}</div>
+</div><div class="wrap footer-bottom"><span>© {% now 'Y' %} {{ config_loja.nome }}. Todos os direitos reservados.</span><span>{{ config_loja.razao_social }} {% if config_loja.documento %}· {{ config_loja.documento }}{% endif %} {{ config_loja.endereco_comercial }}</span><a href="{% url 'loja:dashboard' %}">Área de gestão</a></div></footer>
+{% if config_loja.whatsapp %}<a class="whatsapp-float" href="https://wa.me/{{ config_loja.whatsapp|cut:'+' }}?text=Ol%C3%A1%21%20Preciso%20de%20ajuda%20com%20a%20loja." target="_blank" rel="noopener noreferrer" aria-label="Tirar dúvidas pelo WhatsApp">{% include 'loja/partials/icon.html' with name='whatsapp' %}<span>Vamos conversar?</span></a>{% endif %}
+{% block popup %}{% endblock %}
+</body>
+</html>

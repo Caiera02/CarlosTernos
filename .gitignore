@@ -265,3 +265,9 @@ poetry.toml
 pyrightconfig.json
 
 # End of https://www.toptal.com/developers/gitignore/api/python,django
+# Dados locais e artefatos de execução da loja
+*.sqlite3
+*.sqlite3-*
+playwright-report/
+test-results/
+staticfiles/

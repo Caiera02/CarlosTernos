@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from django.utils.decorators import method_decorator
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import permission_required
 from produtos.models import Terno, Sapato, Camisa
 from django.views.generic import DetailView, DeleteView
 
@@ -12,7 +12,7 @@ class TernoDetailview(DetailView):
     model=Terno
     template_name = 'teste.html'
     
-@method_decorator(login_required(login_url='login'), name='dispatch')
+@method_decorator(permission_required('produtos.delete_terno', raise_exception=True), name='dispatch')
 class TernoDeleteView(DeleteView):
     model = Terno
     template_name = 'car_delete.html'

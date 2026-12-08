@@ -221,7 +221,7 @@ footer .nav-link:hover {
     }
 
     #Capa {
-        background-image: url(../IMG/Capa\ Celular.png);
+        background-image: url("../IMG/Capa Celular.png");
         width: 100rem;
         height: 200px;
     }
@@ -442,7 +442,7 @@ footer .nav-link:hover {
 
 @media (max-width:370px) {
     #Capa {
-        background-image: url(../IMG/Capa\Celular.png);
+        background-image: url("../IMG/Capa Celular.png");
         width: 100%;
         height: 200px;
     }

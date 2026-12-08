@@ -1,22 +1,20 @@
-from google import genai
+"""Compatibilidade opcional com descrições do catálogo antigo."""
 
-def get_descricao(modelo,cor):
-    prompt = ''' Me mostre uma descrição para venda um sapato do modelo{} na cor {} em apenas 270 caracteres. Fale coisas boas, material,qualidade, bonitas '''
-    
-    prompt = prompt.format(modelo,cor)
-    client = genai.Client(api_key="AIzaSyAzbv2n6uDGK7QVPXK2VIfEE9kX_Xjx7O8")
-    response = client.models.generate_content(
-        model="gemini-2.0-flash",
-        contents= prompt,
-    )
-    return response.text
+import os
+
+
+def _gerar(prompt):
+    from google import genai  # Dependência opcional; não é necessária para a loja.
+
+    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+    return client.models.generate_content(
+        model=os.getenv("GEMINI_MODEL", "gemini-2.0-flash"), contents=prompt
+    ).text
+
+
+def get_descricao(modelo, cor):
+    return _gerar(f"Descreva para venda o sapato {modelo}, cor {cor}, em até 250 caracteres.")
+
 
 def get_descricao_ternos(modelo):
-    prompt = ''' Me mostre uma descrição para esse terno {} em apenas 250 caracteres. Fale coisas boas, material,qualidade, bonitas,estilos sem emojigs'''
-    prompt = prompt.format(modelo)
-    client = genai.Client(api_key="AIzaSyDY8N-4oCQ1H7YKtgxAI8Q8_Y-FJ464Wgc")
-    response = client.models.generate_content(
-        model="gemini-2.0-flash",
-        contents= prompt,
-    )
-    return response.text
+    return _gerar(f"Descreva para venda o terno {modelo} em até 250 caracteres.")
